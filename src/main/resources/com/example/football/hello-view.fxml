@@ -1,16 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.canvas.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.example.football.HelloController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-    </padding>
-
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
+<VBox spacing="8" style="-fx-background-color: #102b24; -fx-padding: 14;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.football.HelloController">
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <tabs>
+            <Tab text="Игра">
+                <VBox alignment="CENTER" spacing="10" style="-fx-padding: 10;">
+                    <HBox alignment="CENTER" spacing="12">
+                        <Label fx:id="scoreLabel" style="-fx-text-fill: #f2f5f2; -fx-font-size: 20px; -fx-font-weight: bold;" text="0 : 0" />
+                    </HBox>
+                    <StackPane alignment="CENTER" VBox.vgrow="ALWAYS">
+                        <Canvas fx:id="fieldCanvas" height="304" width="380" />
+                    </StackPane>
+                    <HBox alignment="CENTER" spacing="9">
+                        <ComboBox fx:id="sizeBox" prefWidth="100" />
+                        <ComboBox fx:id="algorithmBox" prefWidth="75" />
+                        <Button fx:id="playButton" onAction="#onPlayClicked" prefWidth="40" text="▶" />
+                        <Button onAction="#onStepClicked" prefWidth="40" text="›" />
+                        <Button onAction="#onResetClicked" prefWidth="40" text="↻" />
+                        <Slider fx:id="speedSlider" prefWidth="100" />
+                        <Button onAction="#onGenerateClicked" text="Создать" />
+                    </HBox>
+                </VBox>
+            </Tab>
+            <Tab text="Обучение">
+                <VBox spacing="12" style="-fx-padding: 18;">
+                    <Label style="-fx-text-fill: #f2f5f2; -fx-font-size: 16px; -fx-font-weight: bold;" text="Параметры обучения" />
+                    <GridPane hgap="12" vgap="10">
+                        <Label text="Шаги" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <TextField fx:id="stepsField" prefWidth="125" text="10000" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        <Label text="Скорость обучения α" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                        <TextField fx:id="alphaField" prefWidth="125" text="0.18" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label text="Дисконтирование γ" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                        <TextField fx:id="gammaField" prefWidth="125" text="0.9" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label text="Начальная ε" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                        <TextField fx:id="epsilonField" prefWidth="125" text="0.18" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <Label text="Уменьшение ε" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                        <TextField fx:id="decayField" prefWidth="125" text="0.9997" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <Label text="Минимальная ε" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                        <TextField fx:id="minEpsilonField" prefWidth="125" text="0.025" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                  <columnConstraints>
+                     <ColumnConstraints />
+                     <ColumnConstraints />
+                  </columnConstraints>
+                  <rowConstraints>
+                     <RowConstraints />
+                     <RowConstraints />
+                     <RowConstraints />
+                     <RowConstraints />
+                     <RowConstraints />
+                     <RowConstraints />
+                  </rowConstraints>
+                    </GridPane>
+                    <HBox spacing="10">
+                        <Button fx:id="trainButton" onAction="#onTrainClicked" text="Обучить выбранную стратегию" />
+                    </HBox>
+                    <Label style="-fx-text-fill: #9fb7aa;" text="В режиме MR vs QR команда A играет MR, команда B — QR." />
+                    <Label fx:id="statusLabel" style="-fx-text-fill: #b9d0c4;" text=" " />
+                </VBox>
+            </Tab>
+            <Tab text="Результаты">
+                <VBox spacing="12" style="-fx-padding: 18;">
+                    <Label style="-fx-text-fill: #f2f5f2; -fx-font-size: 16px; -fx-font-weight: bold;" text="Сравнение стратегий" />
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Button fx:id="evaluateButton" onAction="#onEvaluateClicked" text="Тест против случайного" />
+                        <Button onAction="#onHeadToHeadClicked" text="Сравнить MR vs QR" />
+                    </HBox>
+                    <TableView fx:id="resultsTable" prefHeight="300" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="strategyCol" prefWidth="90" text="Стратегия" />
+                            <TableColumn fx:id="stepsCol" prefWidth="85" text="Шаги" />
+                            <TableColumn fx:id="gamesCol" prefWidth="75" text="Игры" />
+                            <TableColumn fx:id="winsCol" prefWidth="75" text="Победы агента" />
+                            <TableColumn fx:id="winPctCol" prefWidth="85" text="\% побед" />
+                            <TableColumn fx:id="lossesCol" prefWidth="90" text="Победы соперника" />
+                            <TableColumn fx:id="lossPctCol" prefWidth="85" text="\% пораж." />
+                            <TableColumn fx:id="drawsCol" prefWidth="75" text="Ничьи" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </tabs>
+    </TabPane>
 </VBox>
